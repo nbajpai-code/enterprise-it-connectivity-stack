@@ -123,9 +123,18 @@ def test_rest_api_ledger_and_cli() -> None:
         st, _, md = app.dispatch("GET", f"/api/incidents/{inc_id}/markdown")
         assert st == 200
         assert inc_id in md
+        assert "Cisco Troubleshooting Guidance" in md
+
+        st, _, kb = app.dispatch("GET", "/api/cisco-kb/FIREWALL_OR_ROUTING_DROP")
+        assert st == 200
+        assert any("packet-tracer" in cmd for cmd in kb["guidance"]["commands"])
+        assert len(kb["guidance"]["docs"]) >= 3
 
         rc = cli_main(["full", f"http://127.0.0.1:{port}/", "--db", ":memory:"])
         assert rc == 0
+
+        rc2 = cli_main(["cisco-kb", "--cause", "DNS_FAILURE"])
+        assert rc2 == 0
     finally:
         app.close()
         srv.shutdown()

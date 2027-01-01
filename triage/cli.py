@@ -8,6 +8,7 @@ import sys
 from typing import List, Optional
 
 from triage import __version__
+from triage.cisco_kb import CISCO_KB, get_cisco_guidance
 from triage.dns_triage import triage_dns
 from triage.http_triage import triage_http
 from triage.incident_engine import run_full_triage
@@ -54,6 +55,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     sub.add_parser("posture", help="Show local host outbound IP and available OS triage tools")
 
+    p_cisco = sub.add_parser("cisco-kb", help="Show Cisco CLI commands & official troubleshooting doc links")
+    p_cisco.add_argument("--cause", default=None, help="Optional root cause (e.g. FIREWALL_OR_ROUTING_DROP, DNS_FAILURE)")
+
     p_serve = sub.add_parser("serve", help="Start the Enterprise Connectivity Triage REST API & Web Console")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8090)
@@ -98,6 +102,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if args.command == "posture":
         print(json.dumps(get_local_network_posture(), indent=2))
+        return 0
+
+    if args.command == "cisco-kb":
+        if args.cause:
+            print(json.dumps({"root_cause": args.cause.upper(), "guidance": get_cisco_guidance(args.cause)}, indent=2))
+        else:
+            print(json.dumps(CISCO_KB, indent=2))
         return 0
 
     if args.command == "serve":

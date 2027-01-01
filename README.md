@@ -32,6 +32,7 @@ PYTHONPATH=. python3 -m triage.cli tcp example.com --ports 80,443,22
 PYTHONPATH=. python3 -m triage.cli tls example.com --port 443
 PYTHONPATH=. python3 -m triage.cli http https://example.com --sla-ms 800
 PYTHONPATH=. python3 -m triage.cli posture
+PYTHONPATH=. python3 -m triage.cli cisco-kb --cause FIREWALL_OR_ROUTING_DROP
 
 # 3. Launch the REST API & Interactive Triage Console on :8090
 PYTHONPATH=. python3 -m triage.cli serve --host 127.0.0.1 --port 8090
@@ -66,6 +67,9 @@ docker compose up --build
 - `POST /api/triage/full` — Coordinated L3–L7 triage + ledger persistence
 - `POST /api/triage/dns` | `/tcp` | `/tls` | `/http` | `/ping` — Targeted layer probes
 - `GET /api/incidents` — Recent SQLite incident ledger
-- `GET /api/incidents/{incident_id}/markdown` — Export ticket-ready Markdown report
+- `GET /api/incidents/{incident_id}/markdown` — Export ticket-ready Markdown report (includes Cisco CLI & official doc links)
+- `GET /api/cisco-kb` | `GET /api/cisco-kb/{cause}` — Cisco CLI commands & official Cisco TechNote links by root cause
 
-See [`docs/TRIAGE_RUNBOOK.md`](docs/TRIAGE_RUNBOOK.md) for the step-by-step NOC / IT escalation runbook.
+### Documentation & Runbooks
+- [`docs/TRIAGE_RUNBOOK.md`](docs/TRIAGE_RUNBOOK.md) — Step-by-step L1–L7 NOC / IT escalation runbook
+- [`docs/CISCO_TROUBLESHOOTING_GUIDE.md`](docs/CISCO_TROUBLESHOOTING_GUIDE.md) — Cisco Catalyst, OSPF/BGP, ASA/FTD `packet-tracer`, AnyConnect/IPsec, SD-WAN, Meraki MX/MR, MTU/MSS, EDNS0 & WLC 9800 troubleshooting compendium

@@ -10,6 +10,7 @@ from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlparse
 
 from triage import __version__
+from triage.cisco_kb import CISCO_KB, get_cisco_guidance
 from triage.dns_triage import triage_dns
 from triage.http_triage import triage_http
 from triage.incident_engine import run_full_triage
@@ -52,6 +53,15 @@ class ConnectivityTriageApp:
                     int(HTTPStatus.OK),
                     "application/json; charset=utf-8",
                     {"incidents": self.ledger.list_recent(limit=25)},
+                )
+            if path == "/api/cisco-kb":
+                return int(HTTPStatus.OK), "application/json; charset=utf-8", {"cisco_kb": CISCO_KB}
+            if path.startswith("/api/cisco-kb/"):
+                cause = path.split("/api/cisco-kb/", 1)[1].strip("/")
+                return (
+                    int(HTTPStatus.OK),
+                    "application/json; charset=utf-8",
+                    {"root_cause": cause.upper(), "guidance": get_cisco_guidance(cause)},
                 )
             if path.startswith("/api/incidents/") and path.endswith("/markdown"):
                 inc_id = path.split("/api/incidents/", 1)[1].rsplit("/markdown", 1)[0].strip("/")

@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
+from triage.cisco_kb import get_cisco_guidance
 from triage.dns_triage import triage_dns
 from triage.http_triage import triage_http
 from triage.tcp_triage import probe_tcp_port
@@ -34,10 +35,13 @@ class FullTriageReport:
     http: Optional[Dict[str, Any]]
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        data["cisco_guidance"] = get_cisco_guidance(self.probable_root_cause)
+        return data
 
     def to_markdown(self) -> str:
         """Render a ServiceNow / Jira / PagerDuty ready incident triage ticket."""
+        cisco = get_cisco_guidance(self.probable_root_cause)
         lines = [
             f"## Enterprise Connectivity Triage Report — `{self.incident_id}`",
             "",
@@ -64,6 +68,11 @@ class FullTriageReport:
         lines.extend(["", "### Recommended Remediation Steps"])
         for idx, step in enumerate(self.remediation_steps, start=1):
             lines.append(f"{idx}. {step}")
+        lines.extend(["", f"### Cisco Troubleshooting Guidance — {cisco['title']}", "```text"])
+        lines.extend(cisco["commands"])
+        lines.append("```")
+        for doc in cisco["docs"]:
+            lines.append(f"- [{doc['name']}]({doc['url']})")
         return "\n".join(lines)
 
 
