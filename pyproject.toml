@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enterprise-it-connectivity-stack"
+version = "1.0.0"
+description = "Zero-dependency Enterprise IT Connectivity Stack & L1-L7 Triage Suite (DNS, TCP, TLS/X.509, HTTP/Proxy, Path/MTU, Root-Cause Engine, Incident Ledger, REST API & Web Console)."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+net-triage = "triage.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["triage*"]
+
+[tool.setuptools.package-data]
+triage = ["console.html"]
