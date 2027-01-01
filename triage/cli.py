@@ -11,6 +11,7 @@ from triage import __version__
 from triage.cisco_kb import CISCO_KB, get_cisco_guidance
 from triage.dns_triage import triage_dns
 from triage.http_triage import triage_http
+from triage.hybrid_kb import HYBRID_KB, get_hybrid_guidance
 from triage.incident_engine import run_full_triage
 from triage.ledger import IncidentLedger
 from triage.path_triage import get_local_network_posture, triage_ping
@@ -57,6 +58,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     p_cisco = sub.add_parser("cisco-kb", help="Show Cisco CLI commands & official troubleshooting doc links")
     p_cisco.add_argument("--cause", default=None, help="Optional root cause (e.g. FIREWALL_OR_ROUTING_DROP, DNS_FAILURE)")
+
+    p_hybrid = sub.add_parser("hybrid-kb", help="Show Hybrid Cloud (AWS DX/TGW/VPN, Azure ExpressRoute, GCP Interconnect) guidance")
+    p_hybrid.add_argument("--cause", default=None, help="Optional root cause (e.g. FIREWALL_OR_ROUTING_DROP, DNS_FAILURE)")
 
     p_serve = sub.add_parser("serve", help="Start the Enterprise Connectivity Triage REST API & Web Console")
     p_serve.add_argument("--host", default="127.0.0.1")
@@ -109,6 +113,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(json.dumps({"root_cause": args.cause.upper(), "guidance": get_cisco_guidance(args.cause)}, indent=2))
         else:
             print(json.dumps(CISCO_KB, indent=2))
+        return 0
+
+    if args.command == "hybrid-kb":
+        if args.cause:
+            print(json.dumps({"root_cause": args.cause.upper(), "guidance": get_hybrid_guidance(args.cause)}, indent=2))
+        else:
+            print(json.dumps(HYBRID_KB, indent=2))
         return 0
 
     if args.command == "serve":

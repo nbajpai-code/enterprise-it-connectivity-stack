@@ -124,17 +124,26 @@ def test_rest_api_ledger_and_cli() -> None:
         assert st == 200
         assert inc_id in md
         assert "Cisco Troubleshooting Guidance" in md
+        assert "Hybrid Cloud Guidance" in md
 
         st, _, kb = app.dispatch("GET", "/api/cisco-kb/FIREWALL_OR_ROUTING_DROP")
         assert st == 200
         assert any("packet-tracer" in cmd for cmd in kb["guidance"]["commands"])
         assert len(kb["guidance"]["docs"]) >= 3
 
+        st, _, hkb = app.dispatch("GET", "/api/hybrid-kb/FIREWALL_OR_ROUTING_DROP")
+        assert st == 200
+        assert any("directconnect" in cmd for cmd in hkb["guidance"]["commands"])
+        assert len(hkb["guidance"]["docs"]) >= 4
+
         rc = cli_main(["full", f"http://127.0.0.1:{port}/", "--db", ":memory:"])
         assert rc == 0
 
         rc2 = cli_main(["cisco-kb", "--cause", "DNS_FAILURE"])
         assert rc2 == 0
+
+        rc3 = cli_main(["hybrid-kb", "--cause", "FIREWALL_OR_ROUTING_DROP"])
+        assert rc3 == 0
     finally:
         app.close()
         srv.shutdown()

@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from triage.cisco_kb import get_cisco_guidance
 from triage.dns_triage import triage_dns
 from triage.http_triage import triage_http
+from triage.hybrid_kb import get_hybrid_guidance
 from triage.tcp_triage import probe_tcp_port
 from triage.tls_triage import triage_tls
 
@@ -37,11 +38,13 @@ class FullTriageReport:
     def to_dict(self) -> Dict[str, Any]:
         data = asdict(self)
         data["cisco_guidance"] = get_cisco_guidance(self.probable_root_cause)
+        data["hybrid_cloud_guidance"] = get_hybrid_guidance(self.probable_root_cause)
         return data
 
     def to_markdown(self) -> str:
         """Render a ServiceNow / Jira / PagerDuty ready incident triage ticket."""
         cisco = get_cisco_guidance(self.probable_root_cause)
+        hybrid = get_hybrid_guidance(self.probable_root_cause)
         lines = [
             f"## Enterprise Connectivity Triage Report — `{self.incident_id}`",
             "",
@@ -72,6 +75,11 @@ class FullTriageReport:
         lines.extend(cisco["commands"])
         lines.append("```")
         for doc in cisco["docs"]:
+            lines.append(f"- [{doc['name']}]({doc['url']})")
+        lines.extend(["", f"### Hybrid Cloud Guidance (AWS / Azure / GCP) — {hybrid['title']}", "```bash"])
+        lines.extend(hybrid["commands"])
+        lines.append("```")
+        for doc in hybrid["docs"]:
             lines.append(f"- [{doc['name']}]({doc['url']})")
         return "\n".join(lines)
 

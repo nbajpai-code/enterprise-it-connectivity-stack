@@ -13,6 +13,7 @@ from triage import __version__
 from triage.cisco_kb import CISCO_KB, get_cisco_guidance
 from triage.dns_triage import triage_dns
 from triage.http_triage import triage_http
+from triage.hybrid_kb import HYBRID_KB, get_hybrid_guidance
 from triage.incident_engine import run_full_triage
 from triage.ledger import IncidentLedger
 from triage.path_triage import get_local_network_posture, triage_ping
@@ -62,6 +63,15 @@ class ConnectivityTriageApp:
                     int(HTTPStatus.OK),
                     "application/json; charset=utf-8",
                     {"root_cause": cause.upper(), "guidance": get_cisco_guidance(cause)},
+                )
+            if path == "/api/hybrid-kb":
+                return int(HTTPStatus.OK), "application/json; charset=utf-8", {"hybrid_kb": HYBRID_KB}
+            if path.startswith("/api/hybrid-kb/"):
+                cause = path.split("/api/hybrid-kb/", 1)[1].strip("/")
+                return (
+                    int(HTTPStatus.OK),
+                    "application/json; charset=utf-8",
+                    {"root_cause": cause.upper(), "guidance": get_hybrid_guidance(cause)},
                 )
             if path.startswith("/api/incidents/") and path.endswith("/markdown"):
                 inc_id = path.split("/api/incidents/", 1)[1].rsplit("/markdown", 1)[0].strip("/")
