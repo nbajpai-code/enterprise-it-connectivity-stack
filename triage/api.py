@@ -17,6 +17,7 @@ from triage.hybrid_kb import HYBRID_KB, get_hybrid_guidance
 from triage.incident_engine import run_full_triage
 from triage.ledger import IncidentLedger
 from triage.path_triage import get_local_network_posture, triage_ping
+from triage.sweep import PLAYBOOK_CATALOG, run_blast_radius_sweep
 from triage.tcp_triage import triage_tcp_ports
 from triage.tls_triage import triage_tls
 
@@ -66,6 +67,8 @@ class ConnectivityTriageApp:
                 )
             if path == "/api/hybrid-kb":
                 return int(HTTPStatus.OK), "application/json; charset=utf-8", {"hybrid_kb": HYBRID_KB}
+            if path == "/api/playbooks":
+                return int(HTTPStatus.OK), "application/json; charset=utf-8", {"playbooks": PLAYBOOK_CATALOG}
             if path.startswith("/api/hybrid-kb/"):
                 cause = path.split("/api/hybrid-kb/", 1)[1].strip("/")
                 return (
@@ -131,6 +134,17 @@ class ConnectivityTriageApp:
                         count=int(payload.get("count", 3)),
                     )
                     return int(HTTPStatus.OK), "application/json; charset=utf-8", res.to_dict()
+
+                if path == "/api/triage/sweep":
+                    raw_targets = payload.get("targets")
+                    if not isinstance(raw_targets, list):
+                        raise ValueError("Field 'targets' must be a list of URLs or host:port strings.")
+                    sweep_res = run_blast_radius_sweep(
+                        [str(t) for t in raw_targets],
+                        timeout_s=float(payload.get("timeout_s", 3.0)),
+                        sla_ms=float(payload.get("sla_ms", 1000.0)),
+                    )
+                    return int(HTTPStatus.OK), "application/json; charset=utf-8", sweep_res.to_dict()
             except (TypeError, ValueError) as exc:
                 return int(HTTPStatus.BAD_REQUEST), "application/json; charset=utf-8", {"error": str(exc)}
 

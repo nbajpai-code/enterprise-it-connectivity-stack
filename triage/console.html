@@ -3,56 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise IT Connectivity Triage Console</title>
+  <title>Enterprise IT Connectivity War-Room & Triage Console</title>
   <style>
-    :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --fail:#fb7185; }
+    :root { --bg:#0b1120; --panel:#111827; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --fail:#fb7185; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:1.75rem; line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; }
-    h1 { font-size:1.65rem; margin-bottom:0.3rem; }
-    .sub { color:var(--muted); margin-bottom:1.5rem; font-size:0.9rem; }
-    .bar { display:flex; gap:0.6rem; flex-wrap:wrap; background:var(--panel); border:1px solid var(--border); padding:1rem; border-radius:12px; margin-bottom:1.25rem; }
-    input, select { background:#0b1120; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.55rem 0.75rem; font-size:0.9rem; }
-    input[type="text"] { flex:1; min-width:240px; }
-    button { background:var(--accent); color:#0b1120; font-weight:700; border:none; border-radius:8px; padding:0.55rem 1.1rem; cursor:pointer; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:1.5rem; line-height:1.5; }
+    .wrap { max-width:1200px; margin:0 auto; }
+    h1 { font-size:1.65rem; margin-bottom:0.25rem; }
+    .sub { color:var(--muted); margin-bottom:1.25rem; font-size:0.9rem; }
+    .bar { display:flex; gap:0.6rem; flex-wrap:wrap; background:var(--panel); border:1px solid var(--border); padding:0.9rem; border-radius:12px; margin-bottom:1rem; }
+    input, select { background:#0b1120; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.55rem 0.75rem; font-size:0.88rem; }
+    input[type="text"] { flex:1; min-width:260px; }
+    button { background:var(--accent); color:#0b1120; font-weight:700; border:none; border-radius:8px; padding:0.55rem 1rem; cursor:pointer; font-size:0.86rem; }
+    button.secondary { background:var(--card); color:var(--text); border:1px solid var(--border); }
     button:hover { opacity:0.9; }
-    .grid { display:grid; grid-template-columns:1.3fr 1fr; gap:1rem; }
-    @media (max-width:850px){ .grid{ grid-template-columns:1fr; } }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1.1rem; }
-    .card h2 { font-size:1.05rem; margin-bottom:0.65rem; }
-    pre { background:#0b1120; border:1px solid var(--border); border-radius:8px; padding:0.85rem; overflow:auto; font-size:0.8rem; max-height:420px; color:#cbd5e1; }
-    table { width:100%; border-collapse:collapse; font-size:0.82rem; }
-    th, td { text-align:left; padding:0.45rem 0.4rem; border-bottom:1px solid var(--border); }
+    .banner { display:none; background:var(--card); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:0.9rem 1.1rem; margin-bottom:1rem; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:1.35fr 1fr; gap:1rem; margin-bottom:1rem; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+    @media (max-width:900px){ .grid, .grid-2 { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1rem; }
+    .card h2 { font-size:1rem; margin-bottom:0.6rem; display:flex; justify-content:space-between; align-items:center; }
+    pre { background:#0b1120; border:1px solid var(--border); border-radius:8px; padding:0.75rem; overflow:auto; font-size:0.79rem; max-height:360px; color:#cbd5e1; }
+    table { width:100%; border-collapse:collapse; font-size:0.81rem; }
+    th, td { text-align:left; padding:0.42rem 0.35rem; border-bottom:1px solid var(--border); }
     th { color:var(--muted); }
     .sev-P1 { color:var(--fail); font-weight:700; }
     .sev-P2, .sev-P3 { color:var(--warn); font-weight:700; }
     .sev-P4 { color:var(--ok); font-weight:700; }
+    .doc-links { list-style:none; margin-top:0.5rem; font-size:0.82rem; }
+    .doc-links li { margin-bottom:0.3rem; }
+    .doc-links a { color:var(--accent); text-decoration:none; }
+    .checklist label { display:flex; gap:0.5rem; align-items:flex-start; font-size:0.84rem; margin-bottom:0.45rem; cursor:pointer; color:#cbd5e1; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Enterprise IT Connectivity Triage Console</h1>
-    <p class="sub">Zero-dependency L3–L7 Diagnostics: DNS · TCP Port/Firewall · TLS/X.509 Expiry · HTTP/Proxy SLA · Automated Root-Cause &amp; Incident Ledger</p>
+    <h1>Enterprise IT Connectivity War-Room &amp; Triage Console</h1>
+    <p class="sub">L3–L7 Root-Cause Engine · Multi-Target Blast-Radius Sweep · Cisco &amp; Hybrid Cloud (AWS/Azure/GCP) Guidance · ServiceNow/Jira Markdown Tickets</p>
 
     <div class="bar">
       <select id="mode">
         <option value="full">Full L3–L7 Root-Cause Triage</option>
+        <option value="sweep">Multi-Target Blast-Radius Sweep (comma-separated)</option>
         <option value="dns">DNS Resolver Check</option>
         <option value="tcp">TCP Port Matrix (80,443,22)</option>
         <option value="tls">TLS &amp; Certificate Audit</option>
         <option value="http">HTTP / Proxy SLA Probe</option>
       </select>
-      <input type="text" id="target" placeholder="e.g. https://example.com or internal.corp:443" value="https://example.com" />
+      <input type="text" id="target" placeholder="https://example.com or target1,target2 for sweep" value="https://example.com" />
       <button onclick="runTriage()">Run Triage</button>
+    </div>
+
+    <div class="banner" id="summary-banner">
+      <div>
+        <strong id="banner-cause">HEALTHY</strong>
+        <span id="banner-sev" class="sev-P4" style="margin-left:0.6rem;">P4</span>
+        <div id="banner-text" style="font-size:0.85rem;color:var(--muted);margin-top:0.2rem;"></div>
+      </div>
+      <button class="secondary" id="copy-md-btn" onclick="copyMarkdown()">Copy Markdown Ticket</button>
+    </div>
+
+    <div class="grid-2" id="kb-row" style="display:none;">
+      <div class="card">
+        <h2>Cisco Troubleshooting CLI &amp; Docs</h2>
+        <pre id="cisco-cmds"></pre>
+        <ul class="doc-links" id="cisco-docs"></ul>
+      </div>
+      <div class="card">
+        <h2>Hybrid Cloud (AWS / Azure / GCP) CLI &amp; Docs</h2>
+        <pre id="hybrid-cmds"></pre>
+        <ul class="doc-links" id="hybrid-docs"></ul>
+      </div>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h2>Diagnostic Output</h2>
-        <pre id="output">Enter a target and click "Run Triage" to inspect DNS, TCP, TLS, HTTP, and probable root cause.</pre>
+        <h2>Raw Diagnostic Output</h2>
+        <pre id="output">Select a mode, enter a target (or comma-separated targets for Blast-Radius Sweep), and click "Run Triage".</pre>
       </div>
       <div class="card">
-        <h2>Recent Incident Ledger</h2>
+        <h2>War-Room Playbook Checklist</h2>
+        <div class="checklist">
+          <label><input type="checkbox" /> 1. Run Blast-Radius Sweep to separate local vs circuit vs single-app outage</label>
+          <label><input type="checkbox" /> 2. Verify DNS resolves to expected internal/private IP (split-horizon)</label>
+          <label><input type="checkbox" /> 3. Distinguish TCP timeout (firewall/route drop) vs RST (service down)</label>
+          <label><input type="checkbox" /> 4. Run Cisco ASA/FTD packet-tracer &amp; Cloud Reachability Analyzer / Next Hop</label>
+          <label><input type="checkbox" /> 5. Check DF-bit MTU (1472 vs 1360) &amp; asymmetric DX/VPN return paths</label>
+          <label><input type="checkbox" /> 6. Copy Markdown Ticket into ServiceNow / Jira / PagerDuty</label>
+        </div>
+        <h2 style="margin-top:1rem;">Recent Incident Ledger</h2>
         <table>
           <thead><tr><th>ID</th><th>Sev</th><th>Target</th><th>Root Cause</th></tr></thead>
           <tbody id="ledger-body"><tr><td colspan="4" style="color:var(--muted)">No incidents recorded yet.</td></tr></tbody>
@@ -62,6 +101,17 @@
   </div>
 
   <script>
+    let latestMarkdown = "";
+
+    function copyMarkdown() {
+      if (!latestMarkdown) return;
+      navigator.clipboard.writeText(latestMarkdown).then(() => {
+        const btn = document.getElementById("copy-md-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = "Copy Markdown Ticket", 1500);
+      });
+    }
+
     async function refreshLedger() {
       const r = await fetch("/api/incidents");
       const data = await r.json();
@@ -77,6 +127,21 @@
       `).join("");
     }
 
+    function renderKb(json) {
+      const kbRow = document.getElementById("kb-row");
+      if (!json.cisco_guidance || !json.hybrid_cloud_guidance) {
+        kbRow.style.display = "none";
+        return;
+      }
+      kbRow.style.display = "grid";
+      document.getElementById("cisco-cmds").textContent = (json.cisco_guidance.commands || []).join("\n");
+      document.getElementById("cisco-docs").innerHTML = (json.cisco_guidance.docs || [])
+        .map(d => `<li><a href="${d.url}" target="_blank" rel="noopener">${d.name} ↗</a></li>`).join("");
+      document.getElementById("hybrid-cmds").textContent = (json.hybrid_cloud_guidance.commands || []).join("\n");
+      document.getElementById("hybrid-docs").innerHTML = (json.hybrid_cloud_guidance.docs || [])
+        .map(d => `<li><a href="${d.url}" target="_blank" rel="noopener">${d.name} ↗</a></li>`).join("");
+    }
+
     async function runTriage() {
       const mode = document.getElementById("mode").value;
       const target = document.getElementById("target").value.trim();
@@ -84,14 +149,41 @@
       out.textContent = "Running probe...";
       let url = `/api/triage/${mode}`;
       let body = { target };
+      if (mode === "sweep") body = { targets: target.split(",").map(s => s.trim()).filter(Boolean) };
       if (mode === "dns" || mode === "tls") body = { host: target.replace(/^https?:\/\//, "").split("/")[0].split(":")[0] };
       if (mode === "tcp") body = { host: target.replace(/^https?:\/\//, "").split("/")[0].split(":")[0], ports: [80, 443, 22] };
       if (mode === "http") body = { url: target.startsWith("http") ? target : `https://${target}` };
+
       try {
         const resp = await fetch(url, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
         const json = await resp.json();
         out.textContent = JSON.stringify(json, null, 2);
-        if (mode === "full") refreshLedger();
+
+        const banner = document.getElementById("summary-banner");
+        if (mode === "full" && json.probable_root_cause) {
+          banner.style.display = "flex";
+          document.getElementById("banner-cause").textContent = json.probable_root_cause;
+          const sev = document.getElementById("banner-sev");
+          sev.textContent = json.severity;
+          sev.className = `sev-${json.severity}`;
+          document.getElementById("banner-text").textContent = json.summary || "";
+          latestMarkdown = json.markdown || "";
+          document.getElementById("copy-md-btn").style.display = latestMarkdown ? "inline-block" : "none";
+          renderKb(json);
+          refreshLedger();
+        } else if (mode === "sweep" && json.blast_radius_classification) {
+          banner.style.display = "flex";
+          document.getElementById("banner-cause").textContent = json.blast_radius_classification;
+          const sev = document.getElementById("banner-sev");
+          sev.textContent = json.severity;
+          sev.className = `sev-${json.severity}`;
+          document.getElementById("banner-text").textContent = `${json.summary} (Playbook: ${json.recommended_playbook})`;
+          document.getElementById("copy-md-btn").style.display = "none";
+          document.getElementById("kb-row").style.display = "none";
+        } else {
+          banner.style.display = "none";
+          document.getElementById("kb-row").style.display = "none";
+        }
       } catch (e) {
         out.textContent = "Error: " + e;
       }

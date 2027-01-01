@@ -12,6 +12,7 @@ from triage.cli import main as cli_main
 from triage.dns_triage import triage_dns
 from triage.http_triage import triage_http
 from triage.incident_engine import run_full_triage
+from triage.sweep import run_blast_radius_sweep
 from triage.tcp_triage import probe_tcp_port
 
 
@@ -109,7 +110,7 @@ def test_rest_api_ledger_and_cli() -> None:
         st, ctype, html = app.dispatch("GET", "/")
         assert st == 200
         assert "text/html" in ctype
-        assert "Enterprise IT Connectivity Triage Console" in html
+        assert "Enterprise IT Connectivity War-Room &amp; Triage Console" in html
 
         st, _, full = app.dispatch("POST", "/api/triage/full", {"target": f"http://127.0.0.1:{port}/"})
         assert st == 200
@@ -144,6 +145,28 @@ def test_rest_api_ledger_and_cli() -> None:
 
         rc3 = cli_main(["hybrid-kb", "--cause", "FIREWALL_OR_ROUTING_DROP"])
         assert rc3 == 0
+
+        st, _, pbs = app.dispatch("GET", "/api/playbooks")
+        assert st == 200
+        assert len(pbs["playbooks"]) == 5
+
+        st, _, sw = app.dispatch(
+            "POST",
+            "/api/triage/sweep",
+            {"targets": [f"http://127.0.0.1:{port}/", f"127.0.0.1:{_find_closed_port()}"]},
+        )
+        assert st == 200
+        assert sw["blast_radius_classification"] == "SINGLE_SERVICE_INCIDENT"
+        assert sw["healthy_count"] == 1
+        assert sw["degraded_or_failed_count"] == 1
+
+        dns_sw = run_blast_radius_sweep(["bad1.invalid.example", "bad2.invalid.example"])
+        assert dns_sw.blast_radius_classification == "DNS_INFRASTRUCTURE_OUTAGE"
+
+        rc4 = cli_main(["playbooks"])
+        assert rc4 == 0
+        rc5 = cli_main(["sweep", "--targets", f"http://127.0.0.1:{port}/"])
+        assert rc5 == 0
     finally:
         app.close()
         srv.shutdown()

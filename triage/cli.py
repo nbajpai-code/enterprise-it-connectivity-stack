@@ -15,6 +15,7 @@ from triage.hybrid_kb import HYBRID_KB, get_hybrid_guidance
 from triage.incident_engine import run_full_triage
 from triage.ledger import IncidentLedger
 from triage.path_triage import get_local_network_posture, triage_ping
+from triage.sweep import PLAYBOOK_CATALOG, run_blast_radius_sweep
 from triage.tcp_triage import triage_tcp_ports
 from triage.tls_triage import triage_tls
 
@@ -61,6 +62,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     p_hybrid = sub.add_parser("hybrid-kb", help="Show Hybrid Cloud (AWS DX/TGW/VPN, Azure ExpressRoute, GCP Interconnect) guidance")
     p_hybrid.add_argument("--cause", default=None, help="Optional root cause (e.g. FIREWALL_OR_ROUTING_DROP, DNS_FAILURE)")
+
+    p_sweep = sub.add_parser("sweep", help="Run a multi-target blast-radius sweep to isolate local vs circuit vs single-app outages")
+    p_sweep.add_argument("--targets", required=True, help="Comma-separated list of URLs or host:port targets")
+    p_sweep.add_argument("--sla-ms", type=float, default=1000.0)
+
+    sub.add_parser("playbooks", help="List available P1/P2 war-room connectivity playbooks")
 
     p_serve = sub.add_parser("serve", help="Start the Enterprise Connectivity Triage REST API & Web Console")
     p_serve.add_argument("--host", default="127.0.0.1")
@@ -120,6 +127,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(json.dumps({"root_cause": args.cause.upper(), "guidance": get_hybrid_guidance(args.cause)}, indent=2))
         else:
             print(json.dumps(HYBRID_KB, indent=2))
+        return 0
+
+    if args.command == "sweep":
+        targets = [t.strip() for t in args.targets.split(",") if t.strip()]
+        res = run_blast_radius_sweep(targets, sla_ms=args.sla_ms)
+        print(json.dumps(res.to_dict(), indent=2))
+        return 0 if res.blast_radius_classification == "ALL_HEALTHY" else 1
+
+    if args.command == "playbooks":
+        print(json.dumps({"playbooks": PLAYBOOK_CATALOG}, indent=2))
         return 0
 
     if args.command == "serve":
